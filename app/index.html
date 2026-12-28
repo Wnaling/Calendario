@@ -9,6 +9,7 @@
 @font-face{font-family:"Schibsted Grotesk";src:url(fuente.woff2) format("woff2");font-weight:400 900;font-display:swap}
 :root{--sat:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--sab:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0b0b,#e9f4ee);--mut:light-dark(#5a6660,#93a89d);--line:light-dark(#e4e8e6,#173a2c);--card:light-dark(#f5f7f6,#0a1f16);--em:#00a86b;--emi:light-dark(#007f50,#3ed39a);--side:light-dark(#00a86b,#062a1c);--sidei:light-dark(#fff,#d9f5e8);--pink:light-dark(#ffd6e0,#3a1d28);--pinki:light-dark(#3a0d1b,#ffd6e0);--warn:light-dark(#c8401c,#ff8a65);--pc:#ffd6e0}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=medio]{color-scheme:light;scrollbar-color:#7d8d85 #c8d2cc;--bg:#c8d2cc;--ink:#0f1d17;--mut:#3b4b43;--line:#a9b7af;--card:#d5ddd8;--em:#007a4e;--emi:#00553a;--side:#0a5a3f;--sidei:#e6f3ec;--pink:#e3b9c4;--pinki:#3a0d1b;--warn:#93290a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,"Segoe UI",sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -137,8 +138,7 @@ button.chip.off{opacity:.7;border-style:dashed}
 .frz{display:flex;gap:6px;margin-top:6px}
 .frz span{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;border:2px solid currentColor;opacity:.25}
 .frz span.on{opacity:1;background:var(--pinki);color:var(--pink)}
-.nexta{background:rgb(255 255 255 / .45);border-radius:12px;padding:12px 14px;font-size:14px}
-@media (prefers-color-scheme:dark){.nexta{background:rgb(255 255 255 / .06)}}
+.nexta{background:light-dark(rgb(255 255 255 / .45),rgb(255 255 255 / .06));border-radius:12px;padding:12px 14px;font-size:14px}
 .pulse{animation:pl .7s ease}
 @keyframes pl{40%{transform:scale(1.15)}}
 @media(max-width:1180px){.app{grid-template-columns:220px minmax(0,1fr)}.right{display:none}.strip{display:flex}}
@@ -302,6 +302,7 @@ details.mo{border-top:1px solid var(--line);padding-top:10px}details.mo summary{
 .pcol{display:flex;gap:6px;padding:0 14px 10px}
 .pcol button{width:22px;height:22px;border-radius:50%;border:2px solid rgb(0 0 0 / .25);padding:0}
 /* cuenta y móvil */
+.temas{display:grid;grid-template-columns:repeat(4,1fr);max-width:460px}.temas button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;font-size:14px}.tsw{width:36px;height:24px;border-radius:6px;border:1px solid rgb(128 128 128 / .6)}
 .acc input{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}a.btn{text-decoration:none}
 .acc{display:flex;flex-direction:column;gap:12px}.acc .err{color:var(--warn);font-weight:600;min-height:24px;margin:0}
 .lnk{border:0;background:none;padding:6px 0;color:var(--emi);font-weight:600;text-decoration:underline;align-self:flex-start}

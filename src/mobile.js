@@ -1,4 +1,4 @@
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { App } from '@capacitor/app';
 
@@ -16,6 +16,7 @@ export function createMobile() {
     ] });
   })().catch(() => {});
   return {
+    setTheme: t => SystemBars.setStyle({ style: t === 'dark' ? SystemBarsStyle.Dark : t === 'auto' ? SystemBarsStyle.Default : SystemBarsStyle.Light }).catch(() => {}),
     permission: async () => (await LocalNotifications.checkPermissions()).display,
     request: async () => (await LocalNotifications.requestPermissions()).display,
     /** Sustituye todos los avisos programados. list: [{key, at, title, body, type, extra}] */

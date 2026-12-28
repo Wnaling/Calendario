@@ -10,6 +10,7 @@ contextBridge.exposeInMainWorld('rachaNative', {
   openBackups: send('backups:open'),
   installUpdate: send('update:install'),
   quit: send('quit'),
+  setTheme: send('theme'),
   getAutostart: () => ipcRenderer.invoke('autostart:get'),
   setAutostart: v => ipcRenderer.invoke('autostart:set', v),
   backup: (day, json) => ipcRenderer.invoke('backup', day, json),

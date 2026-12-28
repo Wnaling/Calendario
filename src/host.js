@@ -11,6 +11,8 @@ const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').m
 window.host = {
   role, native, errText,
   version: __VERSION__,
+  /** Ajusta también lo que dibuja el sistema: barra de título en Windows, barra de estado en Android. */
+  setTheme(t) { native?.setTheme(t); this.mobile?.setTheme(t); },
   mobile: createMobile(),
   // Solo la ventana principal habla con la nube; el post-it le pasa sus cambios.
   cloud: role === 'app' ? createCloud() : null,

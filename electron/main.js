@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Tray, Menu, Notification, globalShortcut, ipcMain, nativeImage, protocol, net, screen, session, shell } = require('electron');
+const { app, BrowserWindow, Tray, Menu, Notification, globalShortcut, ipcMain, nativeImage, nativeTheme, protocol, net, screen, session, shell } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
@@ -29,6 +29,10 @@ function remember(w, key) {
   w.on('move', save); w.on('resize', save);
 }
 
+const BG = { light: '#ffffff', medio: '#c8d2cc', dark: '#04140d' };
+const SOURCE = { light: 'light', medio: 'light', dark: 'dark', auto: 'system' };
+const background = () => BG[state.theme] || (nativeTheme.shouldUseDarkColors ? BG.dark : BG.light);
+
 const webPreferences = () => ({ preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false });
 function guard(w) {
   w.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
@@ -37,7 +41,7 @@ function guard(w) {
 
 function createMain() {
   const b = visible(state.main) ? state.main : { width: 1240, height: 800 };
-  win = new BrowserWindow({ ...b, minWidth: 380, minHeight: 480, show: false, icon: ICON, title: 'Racha', autoHideMenuBar: true, backgroundColor: '#ffffff', webPreferences: webPreferences() });
+  win = new BrowserWindow({ ...b, minWidth: 380, minHeight: 480, show: false, icon: ICON, title: 'Racha', autoHideMenuBar: true, backgroundColor: background(), webPreferences: webPreferences() });
   win.setMenu(null);
   guard(win); remember(win, 'main');
   win.once('ready-to-show', () => { if (!HIDDEN) win.show(); });
@@ -96,6 +100,12 @@ function wire() {
   on('show', showMain);
   on('postit', togglePostit);
   on('quit', quit);
+  on('theme', t => {
+    if (!SOURCE[t]) return;
+    nativeTheme.themeSource = SOURCE[t];
+    if (state.theme !== t) { state.theme = t; saveState(); }
+    win?.setBackgroundColor(background());
+  });
   on('tray:set', t => {
     if (!tray) return;
     tray.setImage(nativeImage.createFromDataURL(t.icon)); tray.setToolTip(t.tip);
@@ -141,6 +151,7 @@ app.whenReady().then(() => {
     return net.fetch(pathToFileURL(file).toString());
   });
   session.defaultSession.setPermissionRequestHandler((_w, p, cb) => cb(p === 'clipboard-sanitized-write'));
+  nativeTheme.themeSource = SOURCE[state.theme] || 'system';
   wire(); createTray(); createMain();
   if (state.postitOpen) createPostit();
   updates();

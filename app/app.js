@@ -42,6 +42,12 @@ flag:'<path d="M5 22V4M5 4h12l-2 4 2 4H5"/>',down:'<path d="M6 9l6 6 6-6"/>',
 download:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>'};
 const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 
+/* ---------- aspecto: se elige en cada dispositivo ---------- */
+const THEMES=[['light','Día','#fff'],['medio','Intermedio','#c8d2cc'],['dark','Noche','#04140d'],['auto','Automático','linear-gradient(90deg,#fff 50%,#04140d 50%)']];
+const curTheme=()=>{const t=lsGet('racha.tema','auto');return THEMES.some(x=>x[0]===t)?t:'auto'};
+function applyTheme(){const t=curTheme(),r=document.documentElement;if(t==='auto')delete r.dataset.theme;else r.dataset.theme=t;if(!isPost)host.setTheme(t)}
+applyTheme();window.addEventListener('storage',e=>{if(e.key==='racha.tema')applyTheme()});
+
 /* ---------- estado ---------- */
 const LCOL=['#00a86b','#3b6cff','#e4572e','#9b51e0','#f2a900','#0aa3b5','#d6336c','#5f6b66'];
 const PCOL=['#ffd6e0','#fff1a8','#c9f2dc','#cfe3ff'];
@@ -587,8 +593,9 @@ function vProg(){
 }
 
 function vAjustes(){const st=S.meta.settings;
- return `<div class="top"><div><h1>Ajustes</h1><div class="sub">Racha, avisos, listas y copia de seguridad</div></div></div>
+ return `<div class="top"><div><h1>Ajustes</h1><div class="sub">Aspecto, racha, avisos, listas y copia de seguridad</div></div></div>
  <div class="set">
+ <section class="sec"><h2>Aspecto</h2><div class="seg temas" role="group" aria-label="Aspecto">${THEMES.map(([k,n,c])=>`<button type="button" data-a="tema" data-t="${k}" class="${curTheme()===k?'on':''}" aria-pressed="${curTheme()===k}"><i class="tsw" style="background:${c}"></i>${n}</button>`).join('')}</div><p class="hint">Automático sigue el modo claro u oscuro de ${nat?'Windows':'tu móvil'}. Se elige por separado en cada dispositivo.</p></section>
  <section class="sec"><h2>Cuándo cuenta un día para la racha</h2>
  <label class="radio"><input type="radio" name="rule" value="must" ${st.rule==='must'?'checked':''}><div><b>Completar todas las imprescindibles</b><br><small class="hint">Si un día no tiene ninguna marcada, basta con completar una tarea.</small></div></label>
  <label class="radio" style="margin-top:8px"><input type="radio" name="rule" value="pct" ${st.rule==='pct'?'checked':''}><div style="flex:1"><b>Completar un porcentaje de las tareas del día</b><div class="inl" style="margin-top:6px"><input type="range" id="s-pct" min="50" max="100" step="5" value="${st.pct}" style="accent-color:var(--em)"><b id="s-pctv" style="flex:0 0 50px">${st.pct}%</b></div></div></label>
@@ -715,6 +722,7 @@ document.addEventListener('click',async e=>{
   case'postit':nat?.togglePostit(true);break;
   case'pclose':nat?.togglePostit(false);break;
   case'full':nat?.showMain();break;
+  case'tema':lsSet('racha.tema',b.dataset.t);applyTheme();renderMain();break;
   case'login':openLogin();break;
   case'logout':logout();break;
   case'restart':nat?.installUpdate();break;
