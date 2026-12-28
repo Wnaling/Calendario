@@ -1,0 +1,30 @@
+{
+  "name": "racha",
+  "productName": "Racha",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Racha: tareas, calendario y rachas",
+  "author": "Racha",
+  "main": "electron/main.js",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "npm run build && electron .",
+    "win": "npm run build && electron-builder --config electron-builder.config.js --win --publish never",
+    "android": "npm run build && cap sync android"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/local-notifications": "^9.0.1",
+    "@fontsource-variable/schibsted-grotesk": "^6.0.1",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "firebase": "^13.5.1"
+  }
+}

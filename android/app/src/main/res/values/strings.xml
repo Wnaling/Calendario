@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Racha</string>
+    <string name="title_activity_main">Racha</string>
+    <string name="package_name">es.racha.app</string>
+    <string name="custom_url_scheme">es.racha.app</string>
+</resources>

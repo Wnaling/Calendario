@@ -1,0 +1,68 @@
+name: Fabricar Racha
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: fabricar
+env:
+  RACHA_VERSION: 1.0.${{ github.run_number }}
+  RACHA_CODE: ${{ github.run_number }}
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm ci
+      - run: npm run win
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          if-no-files-found: error
+          path: |
+            salida/Racha-Windows.exe
+            salida/Racha-Windows.exe.blockmap
+            salida/latest.yml
+  android:
+    runs-on: ubuntu-latest
+    env:
+      CLAVE: ${{ secrets.RACHA_ANDROID }}
+    steps:
+      - name: Comprobar la clave de Android
+        run: |
+          if [ -z "$CLAVE" ]; then
+            echo "::error::Falta el secreto RACHA_ANDROID. Ve a Settings > Secrets and variables > Actions, créalo con el contenido de clave-android.txt y vuelve a lanzar este proceso."
+            exit 1
+          fi
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: npm run android
+      - name: Fabricar el .apk
+        run: |
+          LIMPIA=$(printf '%s' "$CLAVE" | tr -d '[:space:]')
+          echo "::add-mask::${LIMPIA%%:*}"
+          printf '%s' "${LIMPIA#*:}" | base64 -d > "$RUNNER_TEMP/racha.p12"
+          export RACHA_KEYSTORE="$RUNNER_TEMP/racha.p12" RACHA_KEY_PASS="${LIMPIA%%:*}"
+          cd android && chmod +x gradlew && ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/Racha-Android.apk"
+      - uses: actions/upload-artifact@v7
+        with: { name: android, path: Racha-Android.apk, if-no-files-found: error }
+  publicar:
+    needs: [windows, android]
+    # Publica aunque falle Android, para que Windows no se quede sin actualizar.
+    if: ${{ !cancelled() && needs.windows.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { path: archivos, merge-multiple: true }
+      - run: gh release create "v$RACHA_VERSION" archivos/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Racha $RACHA_VERSION" --notes "Windows - descarga Racha-Windows.exe. Android - descarga Racha-Android.apk."
+        env:
+          GH_TOKEN: ${{ github.token }}

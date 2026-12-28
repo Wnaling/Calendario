@@ -1,0 +1,9 @@
+{
+  "appId": "es.racha.app",
+  "appName": "Racha",
+  "webDir": "dist",
+  "android": { "backgroundColor": "#ffffff" },
+  "plugins": {
+    "LocalNotifications": { "smallIcon": "ic_stat_racha", "iconColor": "#00A86B" }
+  }
+}
