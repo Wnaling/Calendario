@@ -9,7 +9,7 @@ const ORIGIN = 'racha://app';
 const HIDDEN = process.argv.includes('--oculta');
 const LOGIN = { args: ['--oculta'] };
 
-let win = null, postit = null, tray = null, quitting = false, updateReady = false;
+let win = null, postit = null, alarm = null, alarmData = null, tray = null, quitting = false, updateReady = false;
 
 app.setAppUserModelId('es.racha.app');
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -70,6 +70,30 @@ function togglePostit(on) {
   state.postitOpen = want; saveState();
 }
 
+/* ---- alarma: ventana por encima de todo, sin quitar el teclado a lo que se esté haciendo ---- */
+function setAlarm(data) {
+  alarmData = data;
+  if (!data.items.length) { alarm?.destroy(); return; }
+  if (alarm) { alarm.webContents.send('alarm', data); return; }
+  const w = alarm = new BrowserWindow({ width: 480, height: 260, useContentSize: true, frame: false, resizable: false, maximizable: false, minimizable: false, fullscreenable: false, alwaysOnTop: true, show: false, icon: ICON, title: 'Alarma de Racha', backgroundColor: background(), webPreferences: { ...webPreferences(), autoplayPolicy: 'no-user-gesture-required' } });
+  w.setAlwaysOnTop(true, 'screen-saver');
+  guard(w);
+  w.webContents.on('did-finish-load', () => w.webContents.send('alarm', alarmData));
+  // Cerrarla con Alt+F4 la da por vista. destroy() también pasa por aquí, pero ya sin avisos.
+  w.on('closed', () => { alarm = null; if (!quitting && alarmData.items.length) win?.webContents.send('alarmAct', { a: 'all' }); });
+  w.loadURL(ORIGIN + '/alarma.html');
+}
+function sizeAlarm(h) {
+  if (!alarm || !Number.isFinite(h)) return;
+  const first = !alarm.isVisible();
+  const wa = (first ? screen.getDisplayNearestPoint(screen.getCursorScreenPoint()) : screen.getDisplayMatching(alarm.getBounds())).workArea;
+  const height = Math.round(Math.min(Math.max(h, 160), wa.height * 0.8)), b = alarm.getBounds();
+  alarm.setBounds(first ? { x: Math.round(wa.x + (wa.width - 480) / 2), y: Math.round(wa.y + (wa.height - height) / 3), width: 480, height }
+    : { ...b, y: Math.max(wa.y, Math.min(b.y, wa.y + wa.height - height)), height });
+  if (first) alarm.showInactive();
+  alarm.moveTop();
+}
+
 function notify(body) {
   if (!Notification.isSupported()) return;
   const n = new Notification({ title: 'Racha', body: String(body).slice(0, 300), icon: ICON });
@@ -97,6 +121,9 @@ const backupDir = () => path.join(app.getPath('documents'), 'Racha', 'Copias');
 
 function wire() {
   on('notify', notify);
+  on('alarm', setAlarm);
+  on('alarm:size', sizeAlarm);
+  on('alarm:act', x => win?.webContents.send('alarmAct', x));
   on('show', showMain);
   on('postit', togglePostit);
   on('quit', quit);

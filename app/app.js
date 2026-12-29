@@ -55,7 +55,7 @@ applyTheme();window.addEventListener('storage',e=>{if(e.key==='racha.tema')apply
 const LCOL=['#0B8A6C','#2F62E0','#A8439C','#e4572e','#9b51e0','#f2a900','#0aa3b5','#d6336c','#5f6b66'];
 const PCOL=['#ffd6e0','#fff1a8','#c9f2dc','#cfe3ff'];
 const defMeta=()=>({lists:[{id:'personal',name:'Personal',color:'#0B8A6C'},{id:'uni',name:'Uni',color:'#2F62E0'},{id:'casa',name:'Casa',color:'#A8439C'}],
- settings:{rule:'must',pct:80,nag:30,quietFrom:'23:00',quietTo:'08:00',morning:'09:00',evening:'21:00',shortcut:true,postit:'#ffd6e0'},
+ settings:{rule:'must',pct:80,nag:30,quietFrom:'23:00',quietTo:'08:00',morning:'09:00',evening:'21:00',shortcut:true,alarm:true,alarmSound:true,postit:'#ffd6e0'},
  seen:[],planned:{},focus:0,created:todayS()});
 const normMeta=m=>{const d=defMeta();m=m&&typeof m==='object'?JSON.parse(JSON.stringify(m)):{};delete m.kind;return{...d,...m,settings:{...d.settings,...(m.settings||{})},lists:Array.isArray(m.lists)&&m.lists.length?m.lists:d.lists,seen:m.seen||[],planned:m.planned||{}}};
 const saved=lsGet('racha.v1',null);
@@ -661,6 +661,9 @@ function vAjustes(){const st=S.meta.settings,sec=(k,t,d,b)=>`<div class="ac ${ui
  <label class="radio"><input type="radio" name="rule" value="pct" ${st.rule==='pct'?'checked':''}><div><b>Completar un porcentaje de las tareas del día</b><div style="display:flex;gap:12px;align-items:center"><input type="range" id="s-pct" min="50" max="100" step="5" value="${st.pct}" aria-label="Porcentaje"><b id="s-pctv">${st.pct}%</b></div></div></label>
  <p class="hint">Los días sin tareas no rompen la racha. Los eventos suman si los completas y no restan si no. Cada 7 días seguidos ganas un comodín, hasta tres: si fallas un día, se gasta solo y la racha sigue.</p>`)}
  ${sec('avisos','Avisos','Recordatorios de tareas y eventos',()=>`<label class="fld"><span>Recordatorio mientras queden tareas de hoy</span><select id="s-nag">${op([[0,'Desactivado'],[15,'Cada 15 minutos'],[30,'Cada 30 minutos'],[45,'Cada 45 minutos'],[60,'Cada hora'],[90,'Cada hora y media'],[120,'Cada 2 horas']],st.nag)}</select></label>
+ ${nat?`<label class="tg"><span>Alarma en el escritorio<small>A la hora del aviso sale una ventana por encima de todo. Si la quitas, llega una notificación de Windows</small></span><input type="checkbox" id="s-al" ${st.alarm?'checked':''}></label>
+ <label class="tg"><span>Sonido de la alarma<small>Suena hasta un minuto o hasta que la atiendas</small></span><input type="checkbox" id="s-as" ${st.alarmSound?'checked':''}></label>
+ <button type="button" class="btn ghost sm" style="align-self:flex-start" data-a="alarmtest">Probar la alarma</button>`:''}
  <div id="s-t1"></div><div id="s-t2"></div>
  <p class="hint">El aviso de cada tarea o evento se elige al editarlo. ${host.mobile?'En el móvil los avisos llegan aunque la app esté cerrada. El recordatorio repetido solo funciona en el PC.':'En el PC, Racha avisa mientras está abierta o junto al reloj, aunque cierres la ventana.'}</p>`)}
  ${sec('listas','Listas','Nombres y colores',()=>`<div id="s-lists">${S.meta.lists.map(l=>`<div class="lrow"><input type="color" data-lc="${esc(l.id)}" value="${esc(l.color)}" aria-label="Color de ${esc(l.name)}"><input type="text" data-ln="${esc(l.id)}" value="${esc(l.name)}" aria-label="Nombre de la lista"><button type="button" class="ib" data-a="dlist" data-id="${esc(l.id)}" aria-label="Eliminar lista ${esc(l.name)}">${ic('x')}</button></div>`).join('')}</div><button type="button" class="btn ghost" data-a="nlist">${ic('plus')}Nueva lista</button>`)}
@@ -682,6 +685,7 @@ function mountAjustes(){
  on('#s-pct','oninput',e=>{$('#s-pctv').textContent=e.target.value+'%'});on('#s-pct','onchange',e=>set('pct',+e.target.value));
  on('#s-nag','onchange',e=>set('nag',+e.target.value));
  [['#s-t1',[['morning','Resumen de la mañana'],['evening','Aviso de la noche']]],['#s-t2',[['quietFrom','Silencio desde'],['quietTo','Hasta']]]].forEach(([s,f])=>{const el=$(s);if(!el)return;const v={};f.forEach(([k])=>v[k]=st[k]);timeFields(el,f,v,(k,x)=>{v[k]=x},{must:true,done:k=>{if(v[k]&&v[k]!==S.meta.settings[k])set(k,v[k])}})});
+ on('#s-al','onchange',e=>set('alarm',e.target.checked));on('#s-as','onchange',e=>set('alarmSound',e.target.checked));
  on('#s-sc','onchange',e=>{set('shortcut',e.target.checked);setupShortcut()});
  m.querySelectorAll('[data-ln]').forEach(i=>i.onchange=()=>{const l=S.meta.lists.find(x=>x.id===i.dataset.ln);if(l&&i.value.trim()){l.name=i.value.trim();saveMeta(true);renderSide()}});
  m.querySelectorAll('[data-lc]').forEach(i=>i.onchange=()=>{const l=S.meta.lists.find(x=>x.id===i.dataset.lc);if(l){l.color=i.value;saveMeta(true);renderSide()}});
@@ -752,7 +756,8 @@ document.addEventListener('click',async e=>{
   case'qcd':{const o=parseQuick($('#qi').value,$('#qa').dataset.base||null);ui.qo.cd=!o.cd;updChips();$('#qi').focus();break}
   case'slot':openEditor(null,null,{date:b.dataset.tl,time:hmOf(colMin(b,e.clientY,30)),dur:60,tp:'ev'});break;
   case'az':snooze(id,d,+b.dataset.m);break;
-  case'ax':alerts=alerts.filter(x=>!(x.id===id&&x.d===d));saveAlerts();if(!isPost)renderMain();renderPostit();updTray();break;
+  case'ax':closeAlert(id,d);break;
+  case'alarmtest':ringTest=true;ringN++;syncAlarm();break;
   case'ed':e.stopPropagation();openEditor(id,d||null);break;
   case'pp':postpone(id);break;
   case'fo':openFocus(id);break;
@@ -831,7 +836,23 @@ const liveAlert=x=>{const t=S.tasks[x.id];return t&&!isDone(t,x.d)&&(t.repeat?oc
 const shown=()=>alerts.filter(x=>!x.until&&liveAlert(x)&&Date.now()-x.at<3*36e5);
 const alertsHTML=()=>shown().slice(-3).map(x=>{const t=S.tasks[x.id],k=`data-id="${esc(x.id)}" data-d="${esc(x.d)}"`;return `<div class="alr" role="status"><p>${ic('bell')}<span>${esc(t.title)}${t.time?' · '+esc(tm(t)):''}</span></p><button type="button" class="ok" data-a="tg" ${k}>${isEv(t)?'Completado':'Hecha'}</button><button type="button" data-a="az" data-m="10" ${k} aria-label="Posponer 10 minutos">En 10 min</button><button type="button" data-a="az" data-m="60" ${k} aria-label="Posponer 1 hora">En 1 h</button><button type="button" data-a="ax" ${k} aria-label="Cerrar aviso">${ic('x')}</button></div>`}).join('');
 function snooze(id,d,m){const x=alerts.find(x=>x.id===id&&x.d===d);if(!x)return;x.until=Date.now()+m*6e4;saveAlerts();toast('Te aviso otra vez a las '+hmOf(mins(hmNow())+m));if(!isPost)renderMain();renderPostit();updTray()}
-function fire(id,d,msg){alerts=alerts.filter(x=>!(x.id===id&&x.d===d)&&liveAlert(x));alerts.push({id,d,at:Date.now(),until:0});saveAlerts();notify(msg);changed(true,true)}
+function fire(id,d,msg){alerts=alerts.filter(x=>!(x.id===id&&x.d===d)&&liveAlert(x));alerts.push({id,d,at:Date.now(),until:0});saveAlerts();if(nat&&S.meta.settings.alarm){ringing.add(id+'|'+d);ringN++;syncAlarm()}else notify(msg);changed(true,true)}
+/* Ventana de alarma del PC: enseña los avisos que han saltado y siguen sin atender. */
+const ringing=new Set();let ringN=0,ringTest=false,ringSent='';
+function syncAlarm(){if(!nat||isPost)return;
+ const on=shown(),live=new Set(on.map(x=>x.id+'|'+x.d));for(const k of ringing)if(!live.has(k))ringing.delete(k);
+ const items=on.filter(x=>ringing.has(x.id+'|'+x.d)).reverse().map(x=>{const t=S.tasks[x.id];return{id:x.id,d:x.d,title:t.title,done:isEv(t)?'Completado':'Hecha',at:t.time?atMs(x.d,t.time):0,label:[x.d!==todayS()||!t.time?fmtShort(x.d):'',tm(t)].filter(Boolean).join(' · ')}});
+ if(ringTest)items.unshift({id:'',d:'',title:'Así te avisará Racha',done:'Hecha',at:0,label:'Alarma de prueba'});
+ const m={items,ring:ringN,sound:S.meta.settings.alarmSound,theme:curTheme()},s=JSON.stringify(m);if(s!==ringSent){ringSent=s;nat.alarm(m)}}
+function alarmAct({a,id,d}){
+ if(a==='all'){ringing.clear();ringTest=false;ringSent='';syncAlarm();return}
+ if(!id){ringTest=false;syncAlarm();return}
+ ringing.delete(id+'|'+d);
+ if(a==='done'){const t=S.tasks[id];if(t&&!isDone(t,d))toggle(id,d)}
+ else if(a==='x')closeAlert(id,d);
+ else snooze(id,d,+a);
+ syncAlarm()}
+function closeAlert(id,d){alerts=alerts.filter(x=>!(x.id===id&&x.d===d));saveAlerts();if(!isPost)renderMain();renderPostit();updTray()}
 function markN(k){notified[k]=1;const keep=addD(todayS(),-1);for(const x of Object.keys(notified))if(x.slice(0,10)<keep)delete notified[x];lsSet('racha.notified',notified)}
 function notify(body){if(!isPost)nat?.notify(String(body).slice(0,300))}
 function drawIcon(v){const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');
@@ -839,7 +860,7 @@ function drawIcon(v){const c=document.createElement('canvas');c.width=c.height=3
  if(v){x.font='bold '+(v>9?15:19)+'px Segoe UI, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(v>99?'99':String(v),16,17)}
  else{x.strokeStyle='#fff';x.lineWidth=3.5;x.lineCap='round';x.beginPath();x.moveTo(9,16);x.lineTo(14,21);x.lineTo(23,11);x.stroke()}return c.toDataURL('image/png')}
 let trayT=0;
-function updTray(){clearTimeout(trayT);trayT=setTimeout(()=>{if(!nat||isPost)return;
+function updTray(){clearTimeout(trayT);trayT=setTimeout(()=>{if(!nat||isPost)return;syncAlarm();
  const td=todayS(),items=todayItems(),pend=items.filter(x=>!isDone(x.t,x.d)),ti=itemsOn(td),dn=ti.filter(x=>isDone(x.t,x.d)).length,s=stats();
  const menu=[{label:'Hoy: '+dn+' de '+ti.length+' hechas · racha '+s.streak,enabled:false},
   ...evOn(td).filter(x=>!isPast(x.t,td)&&!isDone(x.t,td)).slice(0,4).map(x=>({label:(tm(x.t)||'Todo el día')+'  '+x.t.title.slice(0,50),enabled:false})),{type:'separator'},
@@ -854,7 +875,7 @@ let trayClicks={};
 function focusAdd(){nat?.showMain();setTimeout(()=>{if(narrow()){newTask();return}let i=$('#qi');if(!i){ui.view='hoy';ui.day=null;ui.q='';render();i=$('#qi')}i?.focus()},nat?120:0)}
 function setupShortcut(){if(nat&&!isPost)nat.setShortcuts(!!S.meta.settings.shortcut)}
 function inQuiet(hm){const{quietFrom:f,quietTo:t}=S.meta.settings;return f>t?(hm>=f||hm<t):(hm>=f&&hm<t)}
-function tick(){
+function tick(){syncAlarm();
  const now=Date.now(),td=todayS(),hm=hmNow(),st=S.meta.settings;if(snoozeUntil>now)return;
  for(const x of alerts.filter(x=>x.until&&x.until<=now)){if(liveAlert(x))fire(x.id,x.d,'Recordatorio: '+S.tasks[x.id].title);else{alerts=alerts.filter(y=>y!==x);saveAlerts()}}
  if(inQuiet(hm))return;
@@ -912,7 +933,7 @@ function initDesktop(){if(!nat)return;
  });
  if(isPost){host.peer.send({op:'hello'});return}
  nat.on('tray',id=>trayClicks[id]?.());
- nat.on('add',focusAdd);
+ nat.on('add',focusAdd);nat.on('alarmAct',alarmAct);syncAlarm();
  nat.on('update',()=>{ui.upd={ready:true};renderMain()});
  setupShortcut();updTray();shareState();setTimeout(tick,4000);
  const bk=()=>{const d=todayS();if(lsGet('racha.bk',null)!==d&&A().length)nat.backup(d,JSON.stringify({app:'Racha',version:1,fecha:new Date().toISOString(),tasks:S.tasks,meta:S.meta})).then(()=>lsSet('racha.bk',d))};
@@ -922,7 +943,7 @@ function initDesktop(){if(!nat)return;
 window.addEventListener('pagehide',pushMeta);
 let lastDay=todayS();
 setInterval(()=>{const t=todayS();if(t!==lastDay){if(ui.calD===lastDay)ui.calD=t;lastDay=t;memo=null;if(!isPost)render();renderPostit();updTray();planMobile()}else{renderRight();const c=$('#nowc');if(c)c.innerHTML=nowHTML();const n=$('.now');if(n)n.style.top=mins(hmNow())/60*HP+'px';if(isPost)renderPostit()}},60000);
-if(!isPost)setInterval(tick,30000);
+if(!isPost)setInterval(tick,nat?5000:30000);
 if(isPost){renderPostit();initDesktop()}
 else{render();checkAch(true);initDesktop();initMobile();host.cloud.onUser(u=>{ui.authReady=true;onUser(u)})}
 }

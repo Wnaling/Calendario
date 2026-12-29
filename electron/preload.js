@@ -1,8 +1,11 @@
 const { contextBridge, ipcRenderer } = require('electron');
 const send = c => (...a) => ipcRenderer.send(c, ...a);
-const EVENTS = new Set(['tray', 'add', 'update']);
+const EVENTS = new Set(['tray', 'add', 'update', 'alarm', 'alarmAct']);
 contextBridge.exposeInMainWorld('rachaNative', {
   notify: send('notify'),
+  alarm: send('alarm'),
+  alarmAct: send('alarm:act'),
+  alarmSize: send('alarm:size'),
   setTray: send('tray:set'),
   setShortcuts: send('shortcuts'),
   togglePostit: send('postit'),
