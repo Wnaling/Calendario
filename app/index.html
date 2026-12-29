@@ -421,16 +421,18 @@ body.m-postit .app,body.m-postit .toasts{display:none}
 @media(max-width:760px){
 .side,.desk{display:none!important}.phone{display:grid!important}label.phone{display:flex!important}
 .app{flex-direction:column}
-main{margin:0;border-radius:0 0 26px 26px;padding:calc(26px + var(--sat)) 20px 28px}
+main{margin:0;border-radius:0 0 26px 26px;padding:calc(26px + var(--sat)) 20px 96px}
 .in,.grps{gap:20px}
 .top h1{font-size:34px}.top>div:first-child{flex-basis:160px}
 .search{width:100%}
 .strip{gap:5px}
 .now-c,.hero{padding:20px}.now-c h2{font-size:25px}
 .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;flex:none;height:calc(76px + var(--sab));padding:6px 10px calc(8px + var(--sab))}
+.tabs button:not(.plus){position:relative}.tabs b{position:absolute;top:2px;left:calc(50% + 7px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--ac);color:var(--aci);font-size:12px;line-height:18px;font-weight:700}
 .tabs button{border:0;background:none;height:60px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:600;color:var(--mut)}
 .tabs button.on{color:var(--act)}.tabs svg.i{width:24px;height:24px}
-.tabs .plus span{width:56px;height:56px;border-radius:20px;background:var(--ac);color:var(--aci);display:grid;place-items:center}
+.tabs .plus{position:fixed;right:20px;bottom:calc(92px + var(--sab));z-index:10;width:60px;height:60px}
+.tabs .plus span{box-shadow:0 6px 20px rgb(0 0 0 / .28);width:60px;height:60px;border-radius:20px;background:var(--ac);color:var(--aci);display:grid;place-items:center}
 .calbar{width:100%}.calbar .seg{flex:1 0 100%}.calbar .seg button{padding:0 6px}.calbar .g{flex:1}
 .mgrid{gap:4px}.cell{min-height:50px;padding:4px 0;align-items:center;cursor:pointer}.cell .cc,.cell .more,.cell .fla{display:none}.mdots{display:flex}
 .cell .dn{pointer-events:none}
@@ -443,7 +445,7 @@ main{margin:0;border-radius:0 0 26px 26px;padding:calc(26px + var(--sat)) 20px 2
 .looks{grid-template-columns:repeat(2,minmax(0,1fr))}.looks span{height:76px}
 .ov.ed{padding:calc(12px + var(--sat)) 0 0;align-items:flex-end}
 .ov.ed .mod{width:100%;height:auto;max-height:100%;border-radius:28px 28px 0 0}
-.toasts{bottom:calc(90px + var(--sab))}
+.toasts{bottom:calc(164px + var(--sab))}
 }
 </style>
 </head>
