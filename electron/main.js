@@ -29,8 +29,8 @@ function remember(w, key) {
   w.on('move', save); w.on('resize', save);
 }
 
-const BG = { light: '#ffffff', medio: '#c8d2cc', dark: '#04140d' };
-const SOURCE = { light: 'light', medio: 'light', dark: 'dark', auto: 'system' };
+const BG = { light: '#ECEDF1', medio: '#474E60', dark: '#0F1014' };
+const SOURCE = { light: 'light', medio: 'dark', dark: 'dark', auto: 'system' };
 const background = () => BG[state.theme] || (nativeTheme.shouldUseDarkColors ? BG.dark : BG.light);
 
 const webPreferences = () => ({ preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false });

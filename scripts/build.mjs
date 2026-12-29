@@ -7,7 +7,7 @@ const out = process.env.RACHA_OUT || 'dist';
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 await cp('app', out, { recursive: true });
-await cp('node_modules/@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2', out + '/fuente.woff2');
+await cp('node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2', out + '/fuente.woff2');
 await build({
   entryPoints: ['src/host.js'], outfile: out + '/host.js', bundle: true, minify: true, format: 'iife', target: 'chrome110',
   define: {

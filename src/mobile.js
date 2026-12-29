@@ -12,11 +12,11 @@ export function createMobile() {
     await LocalNotifications.createChannel({ id: 'resumen', name: 'Resumen de la mañana y de la noche', importance: 3, visibility: 1 });
     await LocalNotifications.registerActionTypes({ types: [
       { id: 'tarea', actions: [{ id: 'hecha', title: 'Hecha' }, { id: 'p10', title: 'En 10 min' }, { id: 'p60', title: 'En 1 h' }] },
-      { id: 'evento', actions: [{ id: 'p10', title: 'En 10 min' }, { id: 'p60', title: 'En 1 h' }] },
+      { id: 'evento', actions: [{ id: 'hecha', title: 'Completado' }, { id: 'p10', title: 'En 10 min' }, { id: 'p60', title: 'En 1 h' }] },
     ] });
   })().catch(() => {});
   return {
-    setTheme: t => SystemBars.setStyle({ style: t === 'dark' ? SystemBarsStyle.Dark : t === 'auto' ? SystemBarsStyle.Default : SystemBarsStyle.Light }).catch(() => {}),
+    setTheme: t => SystemBars.setStyle({ style: t === 'dark' || t === 'medio' ? SystemBarsStyle.Dark : t === 'auto' ? SystemBarsStyle.Default : SystemBarsStyle.Light }).catch(() => {}),
     permission: async () => (await LocalNotifications.checkPermissions()).display,
     request: async () => (await LocalNotifications.requestPermissions()).display,
     /** Sustituye todos los avisos programados. list: [{key, at, title, body, type, extra}] */
